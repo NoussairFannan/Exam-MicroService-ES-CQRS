@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: keynote-command-service
+          uri: lb://keynote-command-service
+          predicates:
+            - Path=/api/keynotes/command/**
+          filters:
+            - StripPrefix=2
+        - id: keynote-query-service
+          uri: lb://keynote-query-service
+          predicates:
+            - Path=/api/keynotes/query/**
+          filters:
+            - StripPrefix=2
+        - id: conference-command-service
+          uri: lb://conference-command-service
+          predicates:
+            - Path=/api/conferences/command/**
+          filters:
+            - StripPrefix=2
+        - id: conference-query-service
+          uri: lb://conference-query-service
+          predicates:
+            - Path=/api/conferences/query/**
+          filters:
+            - StripPrefix=2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+

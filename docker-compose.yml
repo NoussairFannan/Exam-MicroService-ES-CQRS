@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  mysql-keynote:
+    image: mysql:8.0
+    container_name: mysql-keynote
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: keynote_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-keynote-data:/var/lib/mysql
+    networks:
+      - conference-network
+
+  mysql-conference:
+    image: mysql:8.0
+    container_name: mysql-conference
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: conference_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-conference-data:/var/lib/mysql
+    networks:
+      - conference-network
+
+  axon-server:
+    image: axoniq/axonserver:latest
+    container_name: axon-server
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    environment:
+      AXONSERVER_HOSTNAME: axon-server
+    volumes:
+      - axon-server-data:/data
+      - axon-server-events:/eventstore
+      - axon-server-config:/config
+    networks:
+      - conference-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - conference-network
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - conference-network
+
+volumes:
+  mysql-keynote-data:
+  mysql-conference-data:
+  axon-server-data:
+  axon-server-events:
+  axon-server-config:
+
+networks:
+  conference-network:
+    driver: bridge
+
